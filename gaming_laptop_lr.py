@@ -21,8 +21,21 @@ cleaned_df['CPU_mark_type'] = cleaned_df['CPU_mark'].apply(lambda x: 5 if 'HX' i
 cleaned_df['processor_segment_type'] = cleaned_df['processor_segment'].apply(lambda x: 1 if 'Ultra' in str(x) else 0)
 cleaned_df['CPU_performance_num'] = cleaned_df['CPU_performance'].apply(lambda x: 2 if 'performance' in str(x) else (1 if 'efficiency' in str(x) else 0))
 
+# # Make new numeric columns to substitute for brand name and processor brand names
+# cleaned_df['brand_num'] = cleaned_df['brand_name'].apply(lambda x: 5 if 'asus' in str(x).lower() else (4 if 'msi' in str(x).lower() else (3 if 'dell' in str(x).lower() else (2 if 'lenovo' in str(x).lower() else (1 if 'acer' in str(x).lower() else 0)))))
+# cleaned_df['processor_brand_num'] = cleaned_df['processor_brand'].apply(lambda x: 1 if 'intel' in str(x).lower() else (0 if 'amd' in str(x).lower() else -1))
+
+
+# cleaned_df['intel'] = 0
+# cleaned_df['amd'] = 0    
+# for x in cleaned_df['processor_brand']:
+#     if x == 'intel':
+#         cleaned_df.loc[cleaned_df['processor_brand'] == x, 'intel'] = 1
+#     elif x == 'amd':
+#         cleaned_df.loc[cleaned_df['processor_brand'] == x, 'amd'] = 1
+    
 # Making all columns numeric
-for col in ['processor_gen', 'processor_segment', 'Graphic_card_memory', 'CPU_mark']:
+for col in ['processor_gen', 'processor_segment', 'Graphic_card_memory', 'CPU_mark', 'ram_type']:
     cleaned_df[col] = cleaned_df[col].astype(str).str.replace(r'[a-zA-Z\s]', '', regex=True)
 
 
@@ -33,6 +46,7 @@ cleaned_df['SSD_storage'] = cleaned_df['SSD_storage'].astype(str).str.replace(r'
 
 # Creating correlation dataframe and displaying correlations with target variable
 correlation_df = cleaned_df[[
+    'ram_type',
     'processor_gen',
     'processor_segment',
     'Graphic_card_memory',
@@ -44,7 +58,6 @@ correlation_df = cleaned_df[[
     'SSD_storage',
     'graphic_card_num',
     'CPU_mark_type',
-    'processor_segment_type',
     'CPU_performance_num',
     'price'
 ]]
@@ -55,6 +68,7 @@ print(correlations_without_target)
 
 # Defining features and target variable
 X = cleaned_df[[
+    'ram_type',
     'processor_gen',
     'processor_segment',
     'Graphic_card_memory',
@@ -66,8 +80,7 @@ X = cleaned_df[[
     'SSD_storage',
     'graphic_card_num',
     'CPU_mark_type',
-    'processor_segment_type',
-    'CPU_performance_num'
+    'CPU_performance_num',
 ]]
 
 y = cleaned_df['price']
@@ -96,6 +109,8 @@ print(f"Linear Regression Model Root Mean Squared Error: {int(model_lr_rmse)} IN
 
 # Train the SGD regressor model and record predictions
 scaler = StandardScaler()
+max_abs_train = np.max(np.abs(X_train), axis=0)
+max_abs_test = np.max(np.abs(X_test), axis=0)
 X_train_scaled = scaler.fit_transform(X_train)
 X_test_scaled = scaler.transform(X_test)
 model_sgd = SGDRegressor()
